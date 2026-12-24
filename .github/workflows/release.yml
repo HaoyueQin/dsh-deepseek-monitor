@@ -29,7 +29,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - name: Install
@@ -67,7 +67,7 @@ jobs:
             echo ""
             echo "## 兼容性提示 / Compatibility notice"
             echo ""
-            echo "- 支持 DeepSeek Harness **0.1.5、0.1.6 与 0.2.0 版本线**（peer 范围 \`^0.1.5-alpha.1 || ^0.1.6-alpha.1 || ^0.2.0-rc.1\`，按 node-semver 规则每条线自首个 pre-release 起的同线版本与正式版均覆盖，0.1.7 内核落在 0.1.6 分支区间内同样放行）。版本支持与模型行口径详见 README 的「版本兼容」章节。旧版内核（0.1.2-rc.x / 0.1.3-alpha.x 及更早）请安装更早的 release。"
-            echo "- Requires DeepSeek Harness on the **0.1.5, 0.1.6, or 0.2.0 line** (peer range \`^0.1.5-alpha.1 || ^0.1.6-alpha.1 || ^0.2.0-rc.1\`; per node-semver rules each line covers its pre-releases from its first one plus its stable release, and the 0.1.7 kernels fall inside the 0.1.6 arm's window and pass as well). See the README's Version compatibility section for the support range and for how model rows are mapped; users on older kernels (0.1.2-rc.x / 0.1.3-alpha.x and earlier) should install an earlier release."
+            echo "- 支持 DeepSeek Harness **0.1.5、0.1.6、0.2.0 与 0.3.0 版本线**（\`package.json\` 的 \`engines.dsh\` 与六个 DSH peer 范围均为 \`^0.1.5-alpha.1 || ^0.1.6-alpha.1 || ^0.2.0-rc.1 || ^0.3.0-rc.5\`；0.3.0 线自 0.3.0-rc.5 起覆盖同线 pre-release 与正式版）。版本支持与模型行口径详见 README 的「版本兼容」章节。旧版内核（0.1.2-rc.x / 0.1.3-alpha.x 及更早）请安装更早的 release。"
+            echo "- Requires DeepSeek Harness on the **0.1.5, 0.1.6, 0.2.0, or 0.3.0 line** (\`package.json\` \`engines.dsh\` and the six DSH peer ranges use \`^0.1.5-alpha.1 || ^0.1.6-alpha.1 || ^0.2.0-rc.1 || ^0.3.0-rc.5\`; the 0.3.0 arm starts at 0.3.0-rc.5 and covers that line's pre-releases and stable release). See the README's Version compatibility section for the support range and for how model rows are mapped; users on older kernels (0.1.2-rc.x / 0.1.3-alpha.x and earlier) should install an earlier release."
           } >> release-notes.md
           gh release edit "$GITHUB_REF_NAME" --notes-file release-notes.md
