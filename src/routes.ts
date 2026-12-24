@@ -71,10 +71,16 @@ function sanitizePrefsPatch(patch: Partial<MonitorPrefs>): Partial<MonitorPrefs>
  */
 export function buildMonitorRoute(ctx: Context, version: string, services: MonitorServices): DsmWebRoute {
   // The trusted-host list comes live from the web runtime when bound; fall
-  // back to loopback-only when absent (headless).
+  // back to loopback-only when absent (headless). DSH 0.2.1 replaced
+  // `webRuntime.trustedHosts` with `webStartup.trustedHosts`; read the new
+  // service first and keep the legacy location for older profiles.
   const trustedHosts = (): string[] => {
+    const getService = (ctx as unknown as { get?: (name: string) => unknown }).get
+    const startup = typeof getService === 'function'
+      ? getService.call(ctx, 'webStartup') as { trustedHosts?: string[] } | undefined
+      : undefined
     const rt = (ctx as unknown as { webRuntime?: { trustedHosts?: string[] } }).webRuntime
-    return rt?.trustedHosts ?? []
+    return startup?.trustedHosts ?? rt?.trustedHosts ?? []
   }
   const fence: TrustFence = createTrustFence(trustedHosts)
   const handler = async (req: DsmHttpRequest, res: DsmHttpResponse): Promise<void> => {

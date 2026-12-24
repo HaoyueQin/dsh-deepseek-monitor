@@ -16,6 +16,7 @@ import { createElement } from 'react'
 import { ProviderPanel } from './ProviderPanel.tsx'
 import { formatBalance } from './balance-format.ts'
 import { fetchStatus } from './api.ts'
+import { isMonitoredProviderRowName } from './provider-row.ts'
 import type { MonitorStatus } from '../wire.ts'
 import type { DeepSeekMonitorKey } from './locales.ts'
 
@@ -23,8 +24,6 @@ const CHIP = 'data-dsm-chip'
 const BTN = 'data-dsm-btn'
 const PANEL = 'data-dsm-panel-root'
 
-/** Row-name texts that identify the official DeepSeek provider row. */
-const ROW_NAMES = new Set(['DeepSeek'])
 /** The edit-button labels the Models page uses per locale ('編輯' guards a
  *  future zh-TW dictionary on the host Models page). */
 const EDIT_LABELS = new Set(['编辑', '編輯', 'Edit'])
@@ -221,7 +220,7 @@ export function setupAugment(deps: AugmentDeps): () => void {
       const candidateRows = [...dialog.querySelectorAll('li')]
       for (const li of candidateRows) {
         const name = li.querySelector('[class*="rowName"]')?.textContent?.trim()
-        if (name === undefined || name === '' || !ROW_NAMES.has(name)) continue
+        if (name === undefined || name === '' || !isMonitoredProviderRowName(name)) continue
         ensureRowPieces(li)
         syncEditorGate(li)
       }

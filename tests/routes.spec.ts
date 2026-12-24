@@ -69,6 +69,30 @@ describe('/dsm/api fence', () => {
     await route.handler(req as never, res as never)
     expect(res.statusCode).toBe(403)
   })
+
+  it('reads trusted hosts from webStartup (DSH 0.3.0)', async () => {
+    const { services } = buildServices()
+    const ctx = {
+      get: (name: string) => name === 'webStartup' ? { trustedHosts: ['192.168.1.20'] } : undefined,
+    }
+    const route = buildMonitorRoute(ctx as never, 'test', services as never)
+    const req = makeReq('/dsm/api/status')
+    req.headers.host = '192.168.1.20:3080'
+    const res = makeRes()
+    await route.handler(req as never, res as never)
+    expect(res.statusCode).toBe(200)
+  })
+
+  it('keeps the legacy webRuntime trusted hosts fallback', async () => {
+    const { services } = buildServices()
+    const ctx = { webRuntime: { trustedHosts: ['192.168.1.20'] } }
+    const route = buildMonitorRoute(ctx as never, 'test', services as never)
+    const req = makeReq('/dsm/api/status')
+    req.headers.host = '192.168.1.20:3080'
+    const res = makeRes()
+    await route.handler(req as never, res as never)
+    expect(res.statusCode).toBe(200)
+  })
 })
 
 describe('/dsm/api/balance force semantics', () => {

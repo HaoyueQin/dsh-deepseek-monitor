@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { amountTone, isOfficialDeepSeek, OFFICIAL_DEEPSEEK_PROVIDER, parseAmount, shouldRenderChip } from '../src/client/BalanceChip.tsx'
+import { isMonitoredProviderRowName } from '../src/client/provider-row.ts'
 
 describe('isOfficialDeepSeek', () => {
   it('accepts ONLY the built-in official provider, whatever the model name', () => {
@@ -25,6 +26,19 @@ describe('isOfficialDeepSeek', () => {
   it('rejects absent routes', () => {
     expect(isOfficialDeepSeek(null)).toBe(false)
     expect(isOfficialDeepSeek(undefined)).toBe(false)
+  })
+})
+
+describe('isMonitoredProviderRowName', () => {
+  it('matches the DeepSeek API row before and after DSH 0.3.0 renamed it', () => {
+    expect(isMonitoredProviderRowName('DeepSeek')).toBe(true)
+    expect(isMonitoredProviderRowName('DeepSeek API')).toBe(true)
+  })
+
+  it('leaves the separate DeepSeek Account row and lookalikes alone', () => {
+    expect(isMonitoredProviderRowName('DeepSeek 账号')).toBe(false)
+    expect(isMonitoredProviderRowName('DeepSeek Account')).toBe(false)
+    expect(isMonitoredProviderRowName('DeepSeek API (custom)')).toBe(false)
   })
 })
 

@@ -15,6 +15,7 @@ const pkg = JSON.parse(read('package.json')) as {
   icon?: string
   files: string[]
   exports: Record<string, { default?: string } | string | undefined>
+  engines?: { node?: string, dsh?: string }
   dsh?: { bundle?: { patch?: string }, client?: { platform?: string, inject?: string[] } }
   peerDependencies?: Record<string, string | undefined>
 }
@@ -99,7 +100,7 @@ describe('manifest consistency', () => {
     expect(inject).toContain('@deepseek-ai/dsh-client-ui-renderer')
   })
 
-  it('keeps peer ranges on the 0.1.5 + 0.1.6 + 0.2.0 lines (node-semver pre-release rule)', () => {
+  it('keeps peer ranges on the 0.1.5 + 0.1.6 + 0.2.0 + 0.3.0 lines (node-semver pre-release rule)', () => {
     // node-semver admits a pre-release only when a comparator shares its
     // [major, minor, patch] tuple — so each kernel line needs its own arm:
     // the 0.1.5-alpha.x kernels need ^0.1.5-alpha.1 (which also covers 0.1.5
@@ -108,15 +109,17 @@ describe('manifest consistency', () => {
     // A caret with a pre-release floor expands its upper bound to
     // <next-minor.0-0, so no 0.1.x arm admits a 0.2.0 pre-release — and
     // ^0.2.0 alone would reject the rcs as well. One codebase serves all
-    // three lines: the 0.2.0-rc.1 audit found no breaking change on any
-    // consumed contract, so no branching is needed.
+    // four lines. 0.3.0 moved persistent trusted hosts to webStartup, made
+    // React 19 the client runtime, and changed the WebServer auth default;
+    // the code handles the first with a legacy fallback, uses no removed
+    // React API, and lets the authenticated Web client reach its protected
+    // route. The 0.3.0-rc.5 floor is the running build baseline.
     // Older lines (0.1.2-rc.x / 0.1.3-alpha.x and earlier) are intentionally
-    // rejected: their users stay on this plugin's older releases. Each arm's
-    // floor deliberately stays at the line's first pre-release while
-    // devDependencies and the build baseline track 0.2.0-rc.1: the floor is
-    // what early adopters may install against, and every pre-release in a
-    // line shares its tuple, so narrowing it would strand them for no gain.
-    const PEER_RANGE = '^0.1.5-alpha.1 || ^0.1.6-alpha.1 || ^0.2.0-rc.1'
+    // rejected: their users stay on this plugin's older releases. The older
+    // arms keep their first-pre-release floor; the 0.3.0 arm starts at
+    // rc.5, the audited running build baseline. Pre-releases in one line
+    // share its tuple, so the arm also admits the remaining 0.3.0 rcs.
+    const PEER_RANGE = '^0.1.5-alpha.1 || ^0.1.6-alpha.1 || ^0.2.0-rc.1 || ^0.3.0-rc.5'
     const names = [
       '@deepseek-ai/dsh-client-locale',
       '@deepseek-ai/dsh-client-ui-conversation',
@@ -162,18 +165,18 @@ describe('manifest consistency', () => {
     expect(pkg.dsh?.client?.inject).toContain('@deepseek-ai/dsh-client-ui-renderer')
   })
 
-  it('declares the 0.1.5 + 0.1.6 + 0.2.0 kernel range in dsh.plugin.json engines', () => {
-    // The README 版本兼容 section quotes engines.dsh as the support range;
-    // lock it so the manifest and the docs cannot drift from the three-line
-    // support policy. (Declarative metadata: no host reads engines today.)
-    // The range is the SUPPORT floor, not the build baseline — the latter is
-    // package.json devDependencies, pinned to 0.2.0-rc.1.
-    expect(manifest.engines?.dsh).toBe('^0.1.5-alpha.1 || ^0.1.6-alpha.1 || ^0.2.0-rc.1')
+  it('declares the four-line kernel range in package.json engines.dsh (the field DSH reads)', () => {
+    // DSH checks package.json engines.dsh first and ignores every dsh peer
+    // when it is present. The 0.3.0 gate already proved that a declaration
+    // only in the legacy dsh.plugin.json is not seen.
+    const SUPPORT_RANGE = '^0.1.5-alpha.1 || ^0.1.6-alpha.1 || ^0.2.0-rc.1 || ^0.3.0-rc.5'
+    expect(pkg.engines?.dsh).toBe(SUPPORT_RANGE)
+    expect(manifest.engines?.dsh).toBe(SUPPORT_RANGE)
   })
 
   it('keeps CLIENT_EXTERNALS covering the shell platform table', () => {
     // tsdown.config.ts mirrors the shell PLATFORM_MODULES from dsh-client-web
-    // (packages/client/web/src/platform.ts on the 0.1.6-alpha.2 baseline).
+    // (verified against the 0.3.0-rc.5 shared module table).
     // A dropped entry silently inlines or trips the purity gate, so lock the
     // known-good set here; when the shell adds a module, mirror it there
     // and extend this list.

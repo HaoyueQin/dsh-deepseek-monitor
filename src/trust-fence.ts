@@ -13,7 +13,8 @@
  *    Host authority; the literal "null" is an opaque origin and refused.
  *
  * The fence reads the live trusted-host value per request so it tracks the
- * same trust source the /api gateway derives from (webRuntime.trustedHosts).
+ * same trust source the /api gateway derives from (webStartup.trustedHosts on
+ * DSH 0.3.0, with the legacy webRuntime location as a fallback).
  */
 
 import type { DsmHttpRequest } from './context-types.ts'

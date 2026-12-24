@@ -1,7 +1,6 @@
 # pnpm 11's supply-chain release-age gate rolls just-released versions back
 # on re-resolution. Exempt the @deepseek-ai set this plugin resolves — the six
-# direct devDeps plus the two transitive storage peers that once rolled back to
-# an older kernel — plus cordis itself.
+# direct devDeps, storage-domain's dsh-storage peer, and cordis itself.
 #
 # Version-less on purpose: naming a version here means re-editing this file on
 # every kernel bump, and a stale pin still exempts whatever the gate is about
@@ -15,6 +14,5 @@ minimumReleaseAgeExclude:
   - '@deepseek-ai/dsh-client-ui-renderer'
   - '@deepseek-ai/dsh-client-ui-settings'
   - '@deepseek-ai/dsh-client-ui-slots'
-  - '@deepseek-ai/dsh-invariants'
   - '@deepseek-ai/dsh-storage'
   - '@deepseek-ai/dsh-storage-domain'
